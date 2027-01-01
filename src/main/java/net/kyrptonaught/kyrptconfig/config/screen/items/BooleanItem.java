@@ -57,7 +57,7 @@ public class BooleanItem extends ConfigItem<Boolean> {
         if (value) {
             boolWidget.setMessage(Component.translatable("key.kyrptconfig.config.true"));
             //#if MC >= 26.4
-            //$$ FireworkExplosion.defaultFireworkTint(DyeColor.LIME);
+            //$$ boolWidget.setButtonColor(FireworkExplosion.defaultFireworkTint(DyeColor.LIME));
             //#else
             boolWidget.setButtonColor(DyeColor.LIME.getFireworkColor());
             //#endif

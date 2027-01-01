@@ -36,12 +36,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 //#if MC < 26.3
 import org.lwjgl.glfw.GLFW;
 //#else
-//$$ import org.lwjgl.sdl.SDLKeyboard;
 //$$ import org.lwjgl.sdl.SDLMouse;
 //#endif
 
 import java.util.Optional;
-import java.util.Objects;
 import java.util.function.Consumer;
 
 public class CustomKeyBinding implements CustomSerializable {
@@ -104,7 +102,7 @@ public class CustomKeyBinding implements CustomSerializable {
         boolean pressed;
         if (parsedKey.getType() == InputConstants.Type.MOUSE)
             //#if MC >= 26.3
-            //$$ pressed = (SDLMouse.SDL_GetMouseState(null, null) & parsedKey.getValue()) == 1;
+            //$$ pressed = isSdlMouseButtonDown(parsedKey.getValue());
             //#elseif MC >= 1.21.10
             pressed = GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().handle(), parsedKey.getValue()) == 1;
             //#else
@@ -112,7 +110,7 @@ public class CustomKeyBinding implements CustomSerializable {
             //#endif
         else
             //#if MC >= 26.3
-            //$$ pressed = Objects.requireNonNull(SDLKeyboard.SDL_GetKeyboardState()).get(parsedKey.getValue()) == 1;
+            //$$ pressed = InputConstants.isKeyDown(parsedKey.getValue());
             //#elseif MC >= 1.21.10
             pressed = GLFW.glfwGetKey(Minecraft.getInstance().getWindow().handle(), parsedKey.getValue()) == 1;
             //#else
@@ -120,6 +118,15 @@ public class CustomKeyBinding implements CustomSerializable {
             //#endif
         return pressed;
     }
+
+    //#if MC >= 26.3
+    //$$ /** SDL_GetMouseState returns a bitmask where bit (button - 1) is set for SDL button numbers (left = 1). */
+    //$$ private boolean isSdlMouseButtonDown(int button) {
+    //$$     if (button <= 0 || button > 32) return false;
+    //$$     int state = SDLMouse.SDL_GetMouseState(null, null);
+    //$$     return (state & (1 << (button - 1))) != 0;
+    //$$ }
+    //#endif
 
     public boolean matches(int keyCode, InputConstants.Type type) {
         parseKeycode();

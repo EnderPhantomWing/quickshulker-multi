@@ -32,6 +32,8 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.OptionalInt;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -41,7 +43,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ServerPlayer.class)
 public class ContainerOpenMixin {
     @Inject(method = "openMenu", at = @At("TAIL"))
-    private void onOpenHandledScreen(MenuProvider provider, CallbackInfoReturnable<Boolean> cir){
+    private void onOpenHandledScreen(MenuProvider provider, CallbackInfoReturnable<OptionalInt> cir){
         EventListeners.containerOpenedListener((ServerPlayer) (Object) this);
     }
 

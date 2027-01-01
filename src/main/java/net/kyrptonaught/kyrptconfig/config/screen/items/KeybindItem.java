@@ -75,14 +75,14 @@ public class KeybindItem extends ConfigItem<String> {
     }
 
     public MutableComponent getCleanName(String str) {
-        //#if MC >= 26.2
-        //$$ if (Language.getInstance().has(value))
-        //#else
-        if (I18n.exists(value))
-        //#endif
-            return Component.translatable(str);
         if (str == null || str.isBlank())
             return Component.translatable("key.keyboard.unknown");
+        //#if MC >= 26.2
+        //$$ if (Language.getInstance().has(str))
+        //#else
+        if (I18n.exists(str))
+        //#endif
+            return Component.translatable(str);
         return Component.literal(str.substring(str.length() - 1).toUpperCase());
     }
 
