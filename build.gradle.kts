@@ -3,7 +3,7 @@ plugins {
     id("com.github.hierynomus.license") version "0.16.1" apply false
     id("net.fabricmc.fabric-loom") version "1.19.7" apply false
     id("net.fabricmc.fabric-loom-remap") version "1.19.7" apply false
-    id("com.replaymod.preprocess") version "c5abb4fb12"
+    id("com.replaymod.preprocess") version "89f7ccf7c4"
     id("org.glavo.gradle-wrapper-neo") version "0.4.0"
 }
 
@@ -18,10 +18,10 @@ preprocess {
     val mc12108     = createNode("1.21.8",  1_21_08,    "official")
     val mc12110     = createNode("1.21.10", 1_21_10,    "official")
     val mc12111     = createNode("1.21.11", 1_21_11,    "official")
-    val mc260102    = createNode("26.1.2",  26_01_02,   "official")
-    val mc260200    = createNode("26.2",    26_02_00,   "official")
-    val mc260300    = createNode("26.3",    26_03_00,   "official")
-    val mc260401    = createNode("26.4.1",    26_04_01,   "official")
+    val mc260102    = createNode("26.1.2",  26_01_02,   null)
+    val mc260200    = createNode("26.2",    26_02_00,   null)
+    val mc260300    = createNode("26.3",    26_03_00,   null)
+    val mc260401    = createNode("26.4.1",    26_04_01,   null)
 
     mc12006     .link(  mc12101,    null)
     mc12101     .link(  mc12103,    null)

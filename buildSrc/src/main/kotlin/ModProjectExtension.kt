@@ -21,7 +21,7 @@ fun Project.downloadDependencyMod(downloadUrl: String, fileName: String? = null)
 
 val Project.modId get() = propStr("mod_id")
 val Project.modName get() = propStr("mod_name")
-val Project.modVersion get() = getModVersion()
+val Project.modVersion get() = gitInfo.modVersion
 val Project.modMavenGroup get() = propStr("mod_maven_group")
 val Project.modArchivesBaseName get() = propStr("mod_archives_base_name")
 val modBuildTypeEnv: String? = System.getenv("BUILD_TYPE")
@@ -50,50 +50,51 @@ val Project.mixinJavaVersion get() = "JAVA_${javaVersion}"
 val Project.fullProjectVersionName: String get() = "v$fullProjectVersion"
 val Project.fullProjectVersion: String get() = getFullProjectVersion(mcVersion, modVersion)
 
-private const val DEFAULT_MOD_VERSION = "1.0.0"
-private fun getModVersion(workDir: File = File(".")): String {
-    return try {
-        val process = ProcessBuilder("git", "describe", "--tags", "--always", "--abbrev=0", "origin/mojmaps/preprocessor")
-            .directory(workDir)
-            .redirectErrorStream(true)
-            .start()
-        val output = process.inputStream.bufferedReader().readText().trim()
-        val exitCode = process.waitFor()
-        if (exitCode == 0 && output.isNotEmpty()) output else DEFAULT_MOD_VERSION
-    } catch (e: Exception) {
-        e.printStackTrace()
-        DEFAULT_MOD_VERSION
-    }
-}
+private const val GIT_INFO_KEY = "quickshulker.gitInfo"
 
-private fun getCommitCountNumber(workDir: File = File(".")): Int? {
-    return try {
-        val process = ProcessBuilder("git", "rev-list", "--count", "HEAD")
-            .directory(workDir)
-            .redirectErrorStream(true)
-            .start()
-        val output = process.inputStream.bufferedReader().readText().trim()
-        val exitCode = process.waitFor()
-        if (exitCode == 0) output.toInt() else null
+private val Project.gitInfo: GitInfo
+    get() {
+        val extra = extensions.extraProperties
+        if (extra.has(GIT_INFO_KEY)) return extra[GIT_INFO_KEY] as GitInfo
+        val workDir = rootProject.projectDir
+        val info = providers.of(GitInfoValueSource::class.java) {
+            parameters.workDir.set(workDir.absolutePath)
+            parameters.headState.set(readGitHeadState(rootProject))
+        }.get()
+        extra[GIT_INFO_KEY] = info
+        return info
+    }
+
+/**
+ * Reads the local HEAD/ref state so that the configuration cache is invalidated when a new commit or checkout happens.
+ * These reads go through [ProviderFactory.fileContents] so Gradle tracks them as configuration inputs.
+ */
+private fun readGitHeadState(root: Project): String {
+    val projectDir = root.layout.projectDirectory
+    fun read(relativePath: String): String? = try {
+        root.providers.fileContents(projectDir.file(relativePath)).asText.orNull
     } catch (e: Exception) {
-        e.printStackTrace()
         null
     }
+
+    val state = StringBuilder()
+    val head = read(".git/HEAD")?.trim()
+    if (head == null) {
+        // Not a git checkout (for example a source archive), fall back to a stable key.
+        return "no-git"
+    }
+    state.append(head)
+    if (head.startsWith("ref: ")) {
+        val ref = head.removePrefix("ref: ").trim()
+        state.append('\u0000').append(read(".git/$ref").orEmpty())
+    }
+    read(".git/packed-refs")?.let { state.append('\u0000').append(it) }
+    return state.toString()
 }
 
-private fun getCommitHash(workDir: File = File(".")): String? {
-    return try {
-        val process = ProcessBuilder("git", "rev-parse", "--short", "HEAD")
-            .directory(workDir)
-            .redirectErrorStream(true)
-            .start()
-        val output = process.inputStream.bufferedReader().readText().trim()
-        val exitCode = process.waitFor()
-        if (exitCode == 0) output else null
-    } catch (e: Exception) {
-        e.printStackTrace()
-        null
-    }
+private fun Project.getFullProjectVersion(mcVersion: String?, modVersion: String?): String {
+    val info = gitInfo
+    return "${modVersion}-mc${mcVersion}-${info.commitCount}-${info.commitHash}-${buildType}"
 }
 
 val buildType: String? = when (modBuildTypeEnv) {
@@ -101,13 +102,6 @@ val buildType: String? = when (modBuildTypeEnv) {
     "pr"        -> "pr"
     "release"   -> "release"
     else        -> "development"
-}
-
-private fun getFullProjectVersion(mcVersion: String?, modVersion: String?): String {
-    val commitCount     = getCommitCountNumber()
-    val commitHash      = getCommitHash()
-
-    return "${modVersion}-mc${mcVersion}-${commitCount}-${commitHash}-${buildType}"
 }
 
 val Project.placeholderProps: Map<String, Any?>
