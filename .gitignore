@@ -11,6 +11,7 @@ classes/
 
 # idea
 .idea/
+.openidea/
 *.iml
 *.ipr
 *.iws
@@ -50,3 +51,6 @@ replay_pid*
 .env/
 .env.*
 *profile*
+
+# AI
+.workbuddy/

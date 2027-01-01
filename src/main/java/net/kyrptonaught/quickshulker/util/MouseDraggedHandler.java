@@ -41,6 +41,9 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
+//#if MC >= 26.4
+//$$ import net.minecraft.client.gui.components.inventory.SlotWidget;
+//#endif
 //#if MC >= 26.1
 //$$ import net.minecraft.world.inventory.ContainerInput;
 //#else
@@ -83,7 +86,11 @@ public class MouseDraggedHandler {
     //$$ public static boolean beforeMouseClick(AbstractContainerScreen<?> screen, double mouseX, double mouseY, int button) {
     //#endif
         if (!QuickShulkerMod.getConfig().supportsMouseDragged) return false;
-        //#if MC >= 1.21.10
+        //#if MC >= 26.4
+        //$$ SlotWidget hoveredSlotWidget = ((AbstractContainerScreenInvoker) screen).QS$getHoveredSlot();
+        //$$ Slot slot = hoveredSlotWidget == null ? null : hoveredSlotWidget.slot();
+        //$$ if(slot != null && click.button() == 1){
+        //#elseif MC >= 1.21.10
         Slot slot = ((AbstractContainerScreenInvoker) screen).QS$getSlotAt(click.x(), click.y());
         if(slot != null && click.button() == 1){
         //#else
@@ -125,7 +132,10 @@ public class MouseDraggedHandler {
                 DRAGGED_SLOTS.clear();
                 return false;
             }
-            //#if MC >= 1.21.10
+            //#if MC >= 26.4
+            //$$ SlotWidget hoveredSlotWidget = ((AbstractContainerScreenInvoker) screen).QS$getHoveredSlot();
+            //$$ Slot slot = hoveredSlotWidget == null ? null : hoveredSlotWidget.slot();
+            //#elseif MC >= 1.21.10
             Slot slot = ((AbstractContainerScreenInvoker) screen).QS$getSlotAt(click.x(), click.y());
             //#else
             //$$ Slot slot = ((AbstractContainerScreenInvoker) screen).QS$getSlotAt(mouseX, mouseY);
@@ -134,7 +144,9 @@ public class MouseDraggedHandler {
                 if (dragMode == DragMode.BUNDLE) {
                     if (slot.hasItem() && canInsertIntoContainer(client.player, itemStack, slot.getItem()) && !ShulkerUtils.isShulkerItem(slot.getItem()) && !DRAGGED_SLOTS.contains(slot)) {
                         DRAGGED_SLOTS.add(slot);
-                        //#if MC >= 26.1
+                        //#if MC >= 26.4
+                        //$$ ((AbstractContainerScreenInvoker) screen).QS$onMouseClick(hoveredSlotWidget, slot.index, click.button(), ContainerInput.PICKUP);
+                        //#elseif MC >= 26.1
                         //$$ ((AbstractContainerScreenInvoker) screen).QS$onMouseClick(slot, slot.index, click.button(), ContainerInput.PICKUP);
                         //#elseif MC >= 1.21.10
                         ((AbstractContainerScreenInvoker) screen).QS$onMouseClick(slot, slot.index, click.button(), ClickType.PICKUP);
@@ -146,7 +158,9 @@ public class MouseDraggedHandler {
                 } else {
                     if (!slot.hasItem() && !isContainerEmpty(client.player, itemStack) && !DRAGGED_SLOTS.contains(slot)) {
                         DRAGGED_SLOTS.add(slot);
-                        //#if MC >= 26.1
+                        //#if MC >= 26.4
+                        //$$ ((AbstractContainerScreenInvoker) screen).QS$onMouseClick(hoveredSlotWidget, slot.index, click.button(), ContainerInput.PICKUP);
+                        //#elseif MC >= 26.1
                         //$$ ((AbstractContainerScreenInvoker) screen).QS$onMouseClick(slot, slot.index, click.button(), ContainerInput.PICKUP);
                         //#elseif MC >= 1.21.10
                         ((AbstractContainerScreenInvoker) screen).QS$onMouseClick(slot, slot.index, click.button(), ClickType.PICKUP);

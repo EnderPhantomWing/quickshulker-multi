@@ -29,6 +29,9 @@ package net.kyrptonaught.quickshulker.mixin.minecraft;
 
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;
+//#if MC >= 26.4
+//$$ import net.minecraft.client.gui.components.inventory.SlotWidget;
+//#endif
 //#if MC >= 26.1
 //$$ import net.minecraft.world.inventory.ContainerInput;
 //#else
@@ -39,6 +42,13 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(AbstractContainerScreen.class)
 public interface AbstractContainerScreenInvoker {
+    //#if MC >= 26.4
+    //$$ @Invoker("getHoveredSlot")
+    //$$ SlotWidget QS$getHoveredSlot();
+
+    //$$ @Invoker("slotClicked")
+    //$$ void QS$onMouseClick(SlotWidget slotWidget, int slotId, int button, ContainerInput actionType);
+    //#else
     //#if MC >= 1.21.2
     @Invoker("getHoveredSlot")
     //#else
@@ -51,5 +61,6 @@ public interface AbstractContainerScreenInvoker {
     //$$ void QS$onMouseClick(Slot slot, int slotId, int button, ContainerInput actionType);
     //#else
     void QS$onMouseClick(Slot slot, int slotId, int button, ClickType actionType);
+    //#endif
     //#endif
 }

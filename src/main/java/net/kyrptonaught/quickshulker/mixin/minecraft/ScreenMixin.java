@@ -28,6 +28,7 @@
 package net.kyrptonaught.quickshulker.mixin.minecraft;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.kyrptonaught.quickshulker.QuickShulkerMod;
@@ -35,6 +36,7 @@ import net.kyrptonaught.quickshulker.client.ClientUtil;
 import net.kyrptonaught.quickshulker.client.QuickShulkerModClient;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -43,6 +45,9 @@ import net.minecraft.world.inventory.Slot;
 //#if MC >= 1.21.10
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.KeyEvent;
+//#endif
+//#if MC >= 26.4
+//$$ import net.minecraft.client.gui.components.inventory.SlotWidget;
 //#endif
 //#if MC < 26.3
 import org.lwjgl.glfw.GLFW;
@@ -61,8 +66,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(AbstractContainerScreen.class)
 @Environment(EnvType.CLIENT)
 public abstract class ScreenMixin {
+    //#if MC >= 26.4
+    //$$ @Shadow
+    //$$ protected abstract SlotWidget getHoveredSlot();
+    //#else
     @Shadow
     protected Slot hoveredSlot;
+    //#endif
 
     @Shadow
     @Final
@@ -110,7 +120,10 @@ public abstract class ScreenMixin {
     //#if MC >= 1.21.10
     private void QS$mousePressed(MouseButtonEvent click, boolean doubled, CallbackInfoReturnable<Boolean> cir) {
         if (QuickShulkerMod.getConfig().rightClickInv) {
-            //#if MC >= 26.3
+            //#if MC >= 26.4
+            //$$ SlotWidget hoveredSlot = this.getHoveredSlot();
+            //$$ if (this.menu.getCarried().isEmpty() && click.button() == 3 && hoveredSlot != null && hoveredSlot.slot().getItem().getCount() == 1) {
+            //#elseif MC >= 26.3
             //$$ if (this.menu.getCarried().isEmpty() && click.button() == 3 && this.hoveredSlot != null && this.hoveredSlot.getItem().getCount() == 1) {
             //#else
             if (this.menu.getCarried().isEmpty() && click.button() == 1 && this.hoveredSlot != null && this.hoveredSlot.getItem().getCount() == 1) {
@@ -143,18 +156,31 @@ public abstract class ScreenMixin {
 
     @Unique
     private boolean handleTrigger() {
-        if (this.hoveredSlot != null) {
-            return isValid(this.hoveredSlot.getItem(), ClientUtil.getSlotId(menu, this.hoveredSlot));
+        //#if MC >= 26.4
+        //$$ SlotWidget hoveredSlot = this.getHoveredSlot();
+        //$$ Slot slot = hoveredSlot == null ? null : hoveredSlot.slot();
+        //#else
+        Slot slot = this.hoveredSlot;
+        //#endif
+        if (slot != null) {
+            return isValid(slot.getItem(), ClientUtil.getSlotId(menu, slot), slot);
         }
         return false;
     }
 
     @Unique
-    private boolean isValid(ItemStack stack, int id) {
-        if (this.hoveredSlot.container instanceof Inventory)
+    private boolean isValid(ItemStack stack, int id, Slot slot) {
+        if (slot.container instanceof Inventory)
             if (ClientUtil.CheckAndSend(stack, id)) {
+                //#if MC >= 26.4
+                //$$ Window window = Minecraft.getInstance().getWindow();
+                //$$ MouseHandler mouseHandler = Minecraft.getInstance().mouseHandler;
+                //$$ QuickShulkerMod.lastMouseX = mouseHandler.getScaledXPos(window) * (double) window.getScreenWidth() / window.getGuiScaledWidth();
+                //$$ QuickShulkerMod.lastMouseY = mouseHandler.getScaledYPos(window) * (double) window.getScreenHeight() / window.getGuiScaledHeight();
+                //#else
                 QuickShulkerMod.lastMouseX = Minecraft.getInstance().mouseHandler.xpos();
                 QuickShulkerMod.lastMouseY = Minecraft.getInstance().mouseHandler.ypos();
+                //#endif
                 return true;
             }
         return false;

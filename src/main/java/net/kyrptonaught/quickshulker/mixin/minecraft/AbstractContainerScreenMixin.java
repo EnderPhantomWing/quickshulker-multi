@@ -39,6 +39,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 //#endif
 
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -46,6 +47,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenMixin {
+
+    //#if MC >= 26.4
+    //$$ @Shadow
+    //$$ protected int leftPos;
+
+    //$$ @Shadow
+    //$$ protected int topPos;
+    //#endif
 
     @Inject(
             //#if MC >= 1.21.10
@@ -151,7 +160,7 @@ public abstract class AbstractContainerScreenMixin {
 
     @Inject(
             //#if MC >= 26.4
-            //$$ method = "extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/inventory/Slot;)V",
+            //$$ method = "extractSlots(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             //#elseif MC >= 26.1
             //$$ method = "extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/inventory/Slot;II)V",
             //#elseif MC >= 1.21.11
@@ -162,8 +171,22 @@ public abstract class AbstractContainerScreenMixin {
             at = @At("HEAD")
     )
     //#if MC >= 26.4
-    //$$ private void QS$drawOpenedSlotBackground(GuiGraphicsExtractor context, Slot slot, CallbackInfo ci) {
-    //#elseif MC >= 1.21.11
+    //$$ private void QS$drawOpenedSlotBackground(GuiGraphicsExtractor context, CallbackInfo ci) {
+    //$$     // Mark the slot holding the item whose menu is open, behind the item itself.
+    //$$     // 26.4.1 renders slots as SlotWidgets in absolute screen coordinates.
+    //$$     if (!QuickShulkerMod.getConfig().fillOpenedBackground) return;
+    //$$     AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) (Object) this;
+    //$$     int usedSlot = ((ItemInventoryContainer) screen.getMenu()).QS$getUsedSlotInPlayerInv();
+    //$$     if (usedSlot < 0) return;
+    //$$     int color = 0xFF000000 | QuickShulkerMod.getConfig().colorBackground;
+    //$$     for (Slot slot : screen.getMenu().slots) {
+    //$$         if (slot.container instanceof Inventory && slot.getContainerSlot() == usedSlot) {
+    //$$             context.fill(leftPos + slot.x, topPos + slot.y, leftPos + slot.x + 16, topPos + slot.y + 16, color);
+    //$$         }
+    //$$     }
+    //$$ }
+    //#else
+    //#if MC >= 1.21.11
     private void QS$drawOpenedSlotBackground(GuiGraphics context, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
     //#else
     //$$ private void QS$drawOpenedSlotBackground(GuiGraphics context, Slot slot, CallbackInfo ci) {
@@ -175,4 +198,5 @@ public abstract class AbstractContainerScreenMixin {
             context.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0xFF000000 | QuickShulkerMod.getConfig().colorBackground);
         }
     }
+    //#endif
 }
