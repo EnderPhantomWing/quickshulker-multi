@@ -4,7 +4,7 @@ plugins {
     id("net.fabricmc.fabric-loom") version "1.19.7" apply false
     id("net.fabricmc.fabric-loom-remap") version "1.19.7" apply false
     id("com.replaymod.preprocess") version "c5abb4fb12"
-    id("org.glavo.gradle-wrapper-neo") version "0.2.0"
+    id("org.glavo.gradle-wrapper-neo") version "0.4.0"
 }
 
 preprocess {
@@ -21,7 +21,7 @@ preprocess {
     val mc260102    = createNode("26.1.2",  26_01_02,   "official")
     val mc260200    = createNode("26.2",    26_02_00,   "official")
     val mc260300    = createNode("26.3",    26_03_00,   "official")
-    val mc260400    = createNode("26.4",    26_04_00,   "official")
+    val mc260401    = createNode("26.4.1",    26_04_01,   "official")
 
     mc12006     .link(  mc12101,    null)
     mc12101     .link(  mc12103,    null)
@@ -33,7 +33,7 @@ preprocess {
     mc12111     .link(  mc260102,   file("mappings/mapping-1.21.11-26.1.2.txt"))
     mc260102    .link(  mc260200,   file("mappings/mapping-26.1.2-26.2.txt"))
     mc260200    .link(  mc260300,   file("mappings/mapping-26.2-26.3.txt"))
-    mc260300    .link(  mc260400,   file("mappings/mapping-26.3-26.4.txt"))
+    mc260300    .link(  mc260401,   file("mappings/mapping-26.3-26.4.1.txt"))
 
     // See https://github.com/Fallen-Breath/fabric-mod-template/blob/1d72d77a1c5ce0bf060c2501270298a12adab679/build.gradle#L55-L63
     for (node in getNodes()) {
